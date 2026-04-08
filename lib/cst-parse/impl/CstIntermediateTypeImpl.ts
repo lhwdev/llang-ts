@@ -18,8 +18,8 @@ export class CstIntermediateTypeImpl<out Info extends CstNodeInfo<any>>
   }
 
   createIntermediateState(
-    meta: this["MetadataType"],
     parentState: CstIntermediateState<any>,
+    meta: this["MetadataType"],
   ): CstIntermediateState<InstanceType<Info>, Info> {
     return new CstIntermediateStateImpl(parentState, meta, new CstIntermediateItems(meta));
   }

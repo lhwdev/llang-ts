@@ -5,7 +5,7 @@ import {
   CstConstraintNodeProps,
 } from "./CstConstraintNode.ts";
 
-export class CstNoConstraintNode<Node> extends CstConstraintNode {
+export class CstNormalNode<Node> extends CstConstraintNode {
   declare private $special_constraint_noConstraint: void;
 
   constructor(readonly value: Node) {
@@ -13,13 +13,13 @@ export class CstNoConstraintNode<Node> extends CstConstraintNode {
   }
 }
 
-export class CstNoConstraintNodeProps<Node extends CstNode> extends CstConstraintNodeProps {
+export class CstNormalNodeProps<Node extends CstNode> extends CstConstraintNodeProps {
   constructor(readonly node: () => Node | null) {
     super();
   }
 }
 
-export type CstNoConstraintNodeInfo<Node extends CstNode> = CstConstraintNodeInfo<
-  CstNoConstraintNode<Node>,
-  CstNoConstraintNodeProps<Node>
+export type CstNormalNodeInfo<Node extends CstNode> = CstConstraintNodeInfo<
+  CstNormalNode<Node>,
+  CstNormalNodeProps<Node>
 >;

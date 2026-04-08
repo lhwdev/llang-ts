@@ -4,19 +4,12 @@ import { memoize } from "../intrinsics.ts";
 import type { CstLazyNode } from "./CstLazyNode.ts";
 import { constraintNodeInfo, constraintNodeItem } from "./intrinsics.ts";
 import { CstMaybeNode, CstMaybeNodeProps } from "./maybe.ts";
-import { CstNoConstraintNode, CstNoConstraintNodeProps } from "./noConstraint.ts";
+import { CstNormalNode, CstNormalNodeProps } from "./normal.ts";
 import { CstConstraintRepeatScope } from "./repeat.ts";
 
 export class CstConstraintScope {
-  partial<Node extends CstNode>(
-    fn: (scope: CstConstraintScope) => CstLazyNode<Node>,
-  ): CstLazyNode<Node> {
-  }
-
   node<Node extends CstNode>(fn: () => Node | null): CstLazyNode<Node> {
-    const info = memoize(() =>
-      constraintNodeInfo(CstNoConstraintNode<Node>, new CstNoConstraintNodeProps(fn))
-    );
+    const info = memoize(() => constraintNodeInfo(CstNormalNode<Node>, new CstNormalNodeProps(fn)));
     return constraintNodeItem(info)
       .map((node) => node.value);
   }

@@ -3,7 +3,7 @@ import type { CstNode } from "../../cst/CstNode.ts";
 import type { CstNodeInfo } from "../../cst/CstNodeInfo.ts";
 import { CstImplicitNode, CstInsertedNode, CstPeekNode } from "../CstSpecialNode.ts";
 import type { CstParseIntrinsics } from "../intermediate/CstParseIntrinsics.ts";
-import type { CstIntermediateBehavior } from "./CstIntermediateBehavior.ts";
+import { CstIntermediateBehavior } from "./CstIntermediateBehavior.ts";
 import type { CstIntermediateDebug } from "../intermediate/CstIntermediateDebug.ts";
 import type { CstIntermediateGroupBase } from "./CstIntermediateGroupBase.ts";
 import { CstIntermediateGroupImpl } from "./CstIntermediateGroupImpl.ts";
@@ -14,12 +14,10 @@ import { CstImplicitNodeType } from "./implicit/CstImplicitNodeType.ts";
 import { CstInsertedNodeType } from "./insert/CstInsertedNodeType.ts";
 import { CstPeekNodeType } from "./peek/CstPeekNodeType.ts";
 
-export abstract class CstIntermediateBehaviorBase implements CstIntermediateBehavior {
-  abstract readonly enableDebug?: boolean;
-
-  abstract readonly defaultChildType: CstIntermediateType<any>;
-
-  findSpecialChildType<Info extends CstNodeInfo<any>>(info: Info): CstIntermediateType<Info> {
+export abstract class CstIntermediateBehaviorBase extends CstIntermediateBehavior {
+  override findSpecialChildType<Info extends CstNodeInfo<any>>(
+    info: Info,
+  ): CstIntermediateType<Info> {
     switch (info as CstNodeInfo<any>) {
       case CstImplicitNode:
         return CstImplicitNodeType.Instance as any;
@@ -32,12 +30,10 @@ export abstract class CstIntermediateBehaviorBase implements CstIntermediateBeha
     }
   }
 
-  onBeginGroup(saved: boolean): void {}
-  onEndGroup(): void {}
-  onDiscardGroup(): void {}
-  onEndGroupForError(): void {}
-
-  createIntermediateGroup<Node extends CstNode, Info extends CstNodeInfo<Node> = CstNodeInfo<Node>>(
+  override createIntermediateGroup<
+    Node extends CstNode,
+    Info extends CstNodeInfo<Node> = CstNodeInfo<Node>,
+  >(
     meta: CstIntermediateMetadata<Info>,
     state: CstIntermediateState<Node, Info>,
     intrinsics: CstParseIntrinsics<Info>,

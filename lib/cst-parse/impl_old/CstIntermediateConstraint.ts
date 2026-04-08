@@ -15,7 +15,7 @@ import { CstConstraintNodeRoot } from "../CstSpecialNode.ts";
 import { intrinsics } from "../intrinsics.ts";
 import { ConstraintNodeItemMarker } from "../constraint/intrinsics.ts";
 import { CstConstraintNode, type CstConstraintNodeInfo } from "../constraint/CstConstraintNode.ts";
-import { CstNoConstraintNode, type CstNoConstraintNodeInfo } from "../constraint/noConstraint.ts";
+import { CstNormalNode, type CstNormalNodeInfo } from "../constraint/normal.ts";
 import { CstMaybeNode, type CstMaybeNodeInfo } from "../constraint/maybe.ts";
 import { CstRepeatNode, type CstRepeatNodeInfo } from "../constraint/repeat.ts";
 import { CstLazyNode } from "../constraint/CstLazyNode.ts";
@@ -129,7 +129,7 @@ export class CstIntermediateConstraints extends CstIntermediateNode {
     if (!isInherited(info, CstConstraintNode)) return null;
     const type = Object.getPrototypeOf(info.prototype).constructor;
     switch (type) {
-      case CstNoConstraintNode:
+      case CstNormalNode:
         return new (this.childInstance(CstIntermediateNoConstraint))(this, info as any);
       case CstMaybeNode:
         return new (this.childInstance(CstIntermediateMaybe))(this, info as any);
@@ -204,7 +204,7 @@ export abstract class Constraint<Info extends CstConstraintNodeInfo<any>> {
     const m = marker as any;
     const type = Object.getPrototypeOf(m.info.prototype).constructor;
     switch (type) {
-      case CstNoConstraintNode:
+      case CstNormalNode:
         return new NodeConstraint(m, m.info) as any;
       case CstMaybeNode:
         return new MaybeConstraint(m, m.info) as any;
@@ -221,17 +221,17 @@ function extractName(fn: () => any): string {
   return name || fn.name || "?";
 }
 
-export class NodeConstraint extends Constraint<CstNoConstraintNodeInfo<CstNode>> {
+export class NodeConstraint extends Constraint<CstNormalNodeInfo<CstNode>> {
   override get elementName(): string {
     return extractName(this.props.node);
   }
 
-  override resolve(_next: ConstraintNext): CstNoConstraintNode<CstNode> {
+  override resolve(_next: ConstraintNext): CstNormalNode<CstNode> {
     const node = this.props.node();
     if (!node) {
       throw new Error("cannot satisfy condition");
     }
-    return new CstNoConstraintNode(node);
+    return new CstNormalNode(node);
   }
 
   override test(_next: ConstraintNext): boolean {

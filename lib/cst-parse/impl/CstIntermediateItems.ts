@@ -89,7 +89,7 @@ export class CstIntermediateItems {
     const meta = type.createMetadata(self, info);
 
     const parentState = self.state;
-    const state = type.createIntermediateState(meta, parentState);
+    const state = type.createIntermediateState(parentState, meta);
     if (implicitNode) state.reportImplicitNode(implicitNode);
 
     const intrinsics = type.createIntrinsics(info, meta, state);
@@ -101,14 +101,14 @@ export class CstIntermediateItems {
     return group;
   }
 
-  protected findChildType<Info extends CstNodeInfo<any>>(_info: Info): CstIntermediateType<Info> {
-    return this.behavior.defaultChildType;
+  protected findChildType<Info extends CstNodeInfo<any>>(info: Info): CstIntermediateType<Info> {
+    return this.meta.findChildType(info);
   }
 
   protected findSpecialChildType<Info extends CstNodeInfo<any>>(
     info: Info,
   ): CstIntermediateType<Info> {
-    return this.behavior.findSpecialChildType(info);
+    return this.meta.findSpecialChildType(info);
   }
 
   protected handleImplicit(

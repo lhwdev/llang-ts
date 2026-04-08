@@ -13,7 +13,7 @@ import type { CstIntermediateGroupBase } from "./CstIntermediateGroupBase.ts";
 import type { CstIntermediateType } from "./CstIntermediateType.ts";
 import { CstProvidableContextLocalMapImpl } from "./CstProvidableContextLocalMapImpl.ts";
 
-export class CstIntermediateMetadata<Info extends CstNodeInfo<any>> {
+export class CstIntermediateMetadata<out Info extends CstNodeInfo<any>> {
   protected readonly _contextMap: CstProvidableContextLocalMap;
   readonly behavior: CstIntermediateBehavior;
   readonly startOffset: number;
@@ -24,8 +24,23 @@ export class CstIntermediateMetadata<Info extends CstNodeInfo<any>> {
     readonly info: Info,
   ) {
     this._contextMap = new CstProvidableContextLocalMapImpl(this.parent.contextMap.source);
-    this.behavior = parent.meta.behavior;
+    this.behavior = parent.meta.childBehavior(type, info);
     this.startOffset = parent.offset;
+  }
+
+  findChildType<Info extends CstNodeInfo<any>>(_info: Info): CstIntermediateType<Info> {
+    return this.behavior.defaultChildType;
+  }
+
+  findSpecialChildType<Info extends CstNodeInfo<any>>(info: Info): CstIntermediateType<Info> {
+    return this.behavior.findSpecialChildType(info);
+  }
+
+  childBehavior<Child extends CstNodeInfo<any>>(
+    type: CstIntermediateType<Child>,
+    info: Child,
+  ): CstIntermediateBehavior {
+    return this.behavior.childBehavior(type, info);
   }
 
   get contextMap(): CstProvidableContextLocalMap {

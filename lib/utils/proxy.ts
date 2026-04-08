@@ -52,24 +52,52 @@ export function variableWrapper<T extends object>(value: () => T, bind = true): 
   }
 }
 
-/**
- * First item in {@link values} become top object, and other values become a
- * prototype chain of top object. So to say, if `a = mergePrototypeChain(x, y, z)`,
- * `b = Object.getPrototypeOf(a), c = Object.getPrototypeOf(b)`, then c is
- * identical to z. own properties of b are equivalent to y, and own properties
- * of a are equivalent to x.
- *
- * This makes it easier to insert arbitrary class into prototype chain without
- * coping or modifying original value.
- */
-export function mergePrototypeChain(...values: any[]): any {
-  if (values.length == 0) return {} as any;
-  const [top, ...others] = values;
+function mergePrototypeChain(top: any, others: any[]): any {
   if (others.length == 0) return top as any;
 
-  const prototype = mergePrototypeChain(...others) as object;
+  const original = Object.getPrototypeOf(top);
+  let prototype;
+  if (original) {
+    prototype = mergePrototypeChain(original, others);
+  } else {
+    prototype = mergePrototypeChain(others[0], others.slice(1));
+  }
 
   return new Proxy(top, {
     getPrototypeOf: (_) => prototype,
+  }) as any;
+}
+
+export function mergeProxy<Base extends object, Other extends object>(
+  base: Base,
+  other: Other,
+): Omit<Base, keyof Other> & Other {
+  return mergePrototypeChain(other, [base]);
+}
+
+export function mergeRecursively<Base extends object, Other extends object>(
+  base: Base,
+  other: Other,
+): Omit<Base, keyof Other> & Other {
+  return new Proxy({}, {
+    get(cache, p, receiver) {
+      if (Object.hasOwn(cache, p)) return Reflect.get(cache, p, receiver);
+
+      if (Object.hasOwn(base, p)) return Reflect.get(base, p, receiver);
+      else if (Object.hasOwn(other, p)) return Reflect.get(base, p, receiver);
+      else {
+        let value;
+        if (Reflect.has(base, p)) value = Reflect.get(base, p, receiver);
+        else if (Reflect.has(other, p)) value = Reflect.get(other, p, receiver);
+        else return undefined;
+
+        if (typeof value === "function") {
+          // TODO
+        }
+
+        Object.defineProperty(cache, p, { value });
+        return value;
+      }
+    },
   }) as any;
 }

@@ -58,6 +58,10 @@ export abstract class CstIntermediateState<
 
   /// Current Group
 
+  hintParserArguments(args: any[]): void {
+    args;
+  }
+
   abstract skipCurrent(): Node | null;
 
   abstract beforeEnd(node: Node): CstGroup<Node, Info>;

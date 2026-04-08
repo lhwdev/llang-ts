@@ -1,3 +1,4 @@
+// deno-lint-ignore-file no-unused-vars
 import type { CstNode } from "../../cst/CstNode.ts";
 import type { CstNodeInfo } from "../../cst/CstNodeInfo.ts";
 import type { CstParseIntrinsics } from "../intermediate/CstParseIntrinsics.ts";
@@ -6,18 +7,27 @@ import type { CstIntermediateMetadata } from "./CstIntermediateMetadata.ts";
 import type { CstIntermediateState } from "./CstIntermediateState.ts";
 import type { CstIntermediateType } from "./CstIntermediateType.ts";
 
-export interface CstIntermediateBehavior {
-  readonly defaultChildType: CstIntermediateType<any>;
+export abstract class CstIntermediateBehavior {
+  abstract readonly defaultChildType: CstIntermediateType<any>;
 
-  findSpecialChildType<Info extends CstNodeInfo<any>>(info: Info): CstIntermediateType<Info>;
+  abstract findSpecialChildType<Info extends CstNodeInfo<any>>(
+    info: Info,
+  ): CstIntermediateType<Info>;
 
-  onBeginGroup(saved: boolean): void;
+  childBehavior<Info extends CstNodeInfo<any>>(
+    type: CstIntermediateType<Info>,
+    info: Info,
+  ): CstIntermediateBehavior {
+    return this;
+  }
 
-  onEndGroup(): void;
-  onDiscardGroup(): void;
-  onEndGroupForError(): void;
+  onBeginGroup(saved: boolean): void {}
 
-  createIntermediateGroup<
+  onEndGroup(): void {}
+  onDiscardGroup(): void {}
+  onEndGroupForError(): void {}
+
+  abstract createIntermediateGroup<
     Node extends CstNode,
     Info extends CstNodeInfo<Node> = CstNodeInfo<Node>,
   >(
@@ -26,5 +36,7 @@ export interface CstIntermediateBehavior {
     intrinsics: CstParseIntrinsics<Info>,
   ): CstIntermediateGroupBase<Node, Info>;
 
-  enableDebug?: boolean;
+  get enableDebug(): boolean {
+    return false;
+  }
 }

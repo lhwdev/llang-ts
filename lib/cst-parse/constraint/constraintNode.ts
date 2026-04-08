@@ -5,6 +5,14 @@ import { node } from "../inlineNode.ts";
 import { memoize } from "../intrinsics.ts";
 import { CstConstraintScope } from "./CstConstraintScope.ts";
 
+/*
+
+Semantic:
+- assuming inside `constraintNode(s => ...)`
+- `cstOtherNode()` is permitted. `cstConstraintUsingNode(s)` is permitted.
+  - classifying these two: done by searching parameters..?
+*/
+
 /**
  * Constraint node can be used to make complex, predicated based declarative
  * parser. Generally, all parsing is eager, meaning you cannot parse something

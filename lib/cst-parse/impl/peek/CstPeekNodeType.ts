@@ -37,8 +37,8 @@ export class CstPeekNodeType extends CstIntermediateTypeImpl<typeof CstPeekNode>
   }
 
   override createIntermediateState(
-    meta: CstPeekNodeMetadata,
     parentState: CstIntermediateState<any>,
+    meta: CstPeekNodeMetadata,
   ): CstIntermediateState<CstPeekNode<any>, typeof CstPeekNode> {
     return new CstIntermediatePeekState(parentState, meta, new CstIntermediateItems(meta));
   }

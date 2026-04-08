@@ -27,8 +27,8 @@ export class CstInsertedNodeType<Node extends CstNode>
   }
 
   override createIntermediateState(
-    meta: this["MetadataType"],
     parentState: CstIntermediateState<any>,
+    meta: this["MetadataType"],
   ): CstIntermediateInsertedState<Node> {
     return new CstIntermediateInsertedState<Node>(
       parentState,

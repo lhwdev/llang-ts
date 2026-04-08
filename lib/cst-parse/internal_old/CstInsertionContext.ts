@@ -3,7 +3,7 @@ import type { CstNodeInfo } from "../../cst/CstNodeInfo.ts";
 import type { CstTree, CstTreeItem } from "../../cst/CstTree.ts";
 import { Token } from "../../token/Token.ts";
 import { fmt } from "../../utils/format.ts";
-import { mergePrototypeChain } from "../../utils/variableWrapper.ts";
+import { mergePrototypeChain } from "../../utils/proxy.ts";
 import { withContext } from "../CstParseContext.ts";
 import type { CstCodeScopes } from "../tokenizer/CstCodeScope.ts";
 import type { CstTokenizerContext } from "../tokenizer/CstTokenizerContext.ts";

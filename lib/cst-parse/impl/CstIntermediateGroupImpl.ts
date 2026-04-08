@@ -48,6 +48,14 @@ export class CstIntermediateGroupImpl<
 
   /// Building
 
+  override hintParserArguments(args: any[]): void {
+    this.state.hintParserArguments(args);
+  }
+  
+  override skipCurrent(): Node | null {
+    return this.state.skipCurrent();
+  }
+
   override beginChild<ChildInfo extends CstNodeInfo<any>>(
     info: ChildInfo,
   ): CstIntermediateGroup<InstanceType<ChildInfo>, ChildInfo> {
@@ -58,10 +66,6 @@ export class CstIntermediateGroupImpl<
     info: ChildInfo,
   ): CstIntermediateGroup<InstanceType<ChildInfo>, ChildInfo> {
     return this.state.beginSpecialChild(this, info);
-  }
-
-  override skipCurrent(): Node | null {
-    return this.state.skipCurrent();
   }
 
   override beforeEnd(node: Node): CstTree<Node> {

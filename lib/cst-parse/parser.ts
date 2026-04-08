@@ -1,14 +1,11 @@
 import { yellow } from "../utils/ansi.ts";
 import type { CstNode } from "../cst/CstNode.ts";
 import type { CstNodeInfo } from "../cst/CstNodeInfo.ts";
-import { CstParserSymbol, node, nullableNode } from "./inlineNode.ts";
-import { ParseError } from "./parseError.ts";
-import type { CstIntermediateGroup } from "./intermediate/CstIntermediateGroup.ts";
+import { CstParserSymbol } from "./inlineNode.ts";
 import {
   currentGroup,
   intrinsicBeginGroup,
   intrinsicEndGroup,
-  withGroup,
 } from "./intermediate/currentGroup.ts";
 
 abstract class CstParserClass<Node extends CstNode, Fn extends (...args: any[]) => any> {
@@ -16,37 +13,9 @@ abstract class CstParserClass<Node extends CstNode, Fn extends (...args: any[]) 
     return true;
   }
 
-  abstract info: CstNodeInfo<Node>;
+  abstract readonly info: CstNodeInfo<Node>;
 
-  invoke(...args: Parameters<Fn>): ReturnType<Fn> {
-    return this.surround(() => this.invokeRaw(...args));
-  }
-
-  protected abstract surround(inner: () => ReturnType<Fn>): ReturnType<Fn>;
-  abstract invokeRaw(...args: Parameters<Fn>): ReturnType<Fn>;
-
-  invokeWith(
-    self: CstIntermediateGroup<any>,
-    ...args: Parameters<Fn>
-  ): ReturnType<Fn> {
-    return withGroup(self, () => this.invoke(...args));
-  }
-
-  invokeWithInside(
-    extra: (fn: () => ReturnType<Fn>) => ReturnType<Fn>,
-    ...args: Parameters<Fn>
-  ): ReturnType<Fn> {
-    return this.surround(() => extra(() => this.invokeRaw(...args)));
-  }
-
-  nonNull(...args: Parameters<Fn>): NonNullable<ReturnType<Fn>> {
-    // todo: remove nullable flag
-    const node = this.invoke(...args);
-    if (node === null || node === undefined) {
-      throw new ParseError("result is null");
-    }
-    return node;
-  }
+  abstract readonly invoke: Fn;
 }
 
 export const CstParser = CstParserClass;
@@ -75,21 +44,6 @@ export function rawParserInit(
   Object.defineProperty(impl, "name", { value: parserName(options.name, info) });
 }
 
-export function rawParser<Node extends CstNode, Params extends any[], Return>(
-  info: CstNodeInfo<Node>,
-  surround: (inner: () => Return) => Return,
-  impl: (...args: Params) => Return,
-  options?: ParserOptions,
-): CstParser<Node, (...args: Params) => Return> {
-  rawParserInit(info, impl, options);
-  const parser = new class extends CstParser<Node, (...args: Params) => Return> {
-    override info = info;
-    override invokeRaw = impl;
-    override surround = surround;
-  }();
-  return Object.setPrototypeOf((...args: Params) => parser.invoke(...args), parser);
-}
-
 export function parser<Params extends any[], Node extends CstNode>(
   info: CstNodeInfo<Node>,
   impl: (...args: Params) => Node,
@@ -101,6 +55,7 @@ export function parser<Params extends any[], Node extends CstNode>(
     const child = parent.beginChild(info);
     intrinsicBeginGroup(child);
     try {
+      child.hintParserArguments(args);
       const skip = child.skipCurrent();
       if (skip) return skip;
 
@@ -116,9 +71,9 @@ export function parser<Params extends any[], Node extends CstNode>(
   };
   const parser = new class extends CstParser<Node, ((...args: Params) => Node)> {
     override info = info;
-    override invoke = invoke;
-    override invokeRaw = impl;
-    override surround = (inner: () => Node) => node(info, inner);
+    override get invoke(): (...args: Params) => Node {
+      return this as any;
+    }
   }();
   return Object.setPrototypeOf(Object.assign(invoke, parser), Object.getPrototypeOf(parser));
 }
@@ -134,6 +89,7 @@ export function nullableParser<Params extends any[], Node extends CstNode>(
     const child = parent.beginChild(info);
     intrinsicBeginGroup(child);
     try {
+      child.hintParserArguments(args);
       const skip = child.skipCurrent();
       if (skip) return skip;
 
@@ -154,9 +110,9 @@ export function nullableParser<Params extends any[], Node extends CstNode>(
   };
   const parser = new class extends CstParser<Node, ((...args: Params) => Node | null)> {
     override info = info;
-    override invoke = invoke;
-    override invokeRaw = impl;
-    override surround = (inner: () => Node | null) => nullableNode(info, inner);
+    override get invoke(): (...args: Params) => Node | null {
+      return this as any;
+    }
   }();
   return Object.setPrototypeOf(Object.assign(invoke, parser), Object.getPrototypeOf(parser));
 }

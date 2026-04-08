@@ -9,8 +9,8 @@ import type { CstIntermediateState } from "./CstIntermediateState.ts";
 
 export abstract class CstIntermediateType<out Info extends CstNodeInfo<any>>
   extends CstNodeType<Info> {
-  declare MetadataType: ReturnType<this["createMetadata"]>;
-  declare StateType: ReturnType<this["createIntermediateState"]>;
+  declare readonly MetadataType: ReturnType<this["createMetadata"]>;
+  declare readonly StateType: ReturnType<this["createIntermediateState"]>;
 
   handleImplicitPrefix(
     self: CstIntermediateGroupBase<any>,
@@ -38,8 +38,8 @@ export abstract class CstIntermediateType<out Info extends CstNodeInfo<any>>
   ): CstIntermediateMetadata<Info>;
 
   abstract createIntermediateState(
-    meta: this["MetadataType"],
     parentState: CstIntermediateState<any>,
+    meta: this["MetadataType"],
   ): CstIntermediateState<InstanceType<Info>, Info>;
 
   abstract createIntrinsics(

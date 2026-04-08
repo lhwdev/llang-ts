@@ -18,7 +18,7 @@ import type { CstIntermediateDebug } from "./CstIntermediateDebug.ts";
 export abstract class CstIntermediateGroup<
   out Node extends CstNode,
   Info extends CstNodeInfo<Node> = CstNodeInfo<Node>,
-> implements CstIntermediateGroupItems {
+> {
   declare private $intermediateGroup: void;
 
   abstract readonly parent: CstIntermediateGroup<any>;
@@ -98,8 +98,12 @@ export abstract class CstIntermediateGroup<
   abstract nextSlot(): unknown;
   abstract updateSlot<T>(value: T): T;
 
-  /// Building
+  /// construction
+  abstract hintParserArguments(args: any[]): void;
 
+  abstract skipCurrent(): Node | null;
+
+  /// children
   abstract beginChild<ChildInfo extends CstNodeInfo<any>>(
     info: ChildInfo,
   ): CstIntermediateGroup<InstanceType<ChildInfo>, ChildInfo>;
@@ -108,8 +112,7 @@ export abstract class CstIntermediateGroup<
     info: ChildInfo,
   ): CstIntermediateGroup<InstanceType<ChildInfo>, ChildInfo>;
 
-  abstract skipCurrent(): Node | null;
-
+  /// building
   abstract beforeEnd(node: Node): CstTree<Node>;
 
   abstract end(node: Node): Node;
@@ -118,14 +121,4 @@ export abstract class CstIntermediateGroup<
   abstract getParentForEnd(): CstIntermediateGroup<any>;
 
   abstract readonly debug?: CstIntermediateDebug;
-}
-
-export interface CstIntermediateGroupItems {
-  beginChild<Info extends CstNodeInfo<any>>(
-    info: Info,
-  ): CstIntermediateGroup<InstanceType<Info>, Info>;
-
-  beginSpecialChild<Info extends CstSpecialNodeInfo<any>>(
-    info: Info,
-  ): CstIntermediateGroup<InstanceType<Info>, Info>;
 }
